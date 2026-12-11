@@ -253,3 +253,214 @@ console.log(staticNodeList.length) // 3
 ```
 
 
+# Event Listeners
+
+Event listeners são o que faz das web pages interativas. Eles nos permitem responder a ações do usuário como cliques, input de teclado, submissões de form e muito mais.
+
+
+## What Are Events?
+
+Eventos são coisas que acontecem no browser - um usuário clica em um botão, digita no input field, submete um form, redimensiona a janela, etc. Event listeners são funções que "ouvem" esses eventos e rodam código quando eles ocorrem.
+
+
+## The Event Object
+
+Funções do Event listener recebe automaticamente um **event object** que contém informação sobre o evento:
+
+```javascript
+button.addEventListener("click", (event) => {
+  console.log(event) // MouseEvent object with lots of info
+})
+```
+
+### Common Event Object Properties
+
+```javascript
+button.addEventListener("click", (e) => {
+  // The element that triggered the event
+  console.log(e.target) // The button element
+  
+  // The element the listener is attached to
+  console.log(e.currentTarget)
+  
+  // Mouse position (for mouse events)
+  console.log(e.clientX, e.clientY)
+  
+  // Modifier keys
+  console.log(e.ctrlKey) // true if Ctrl was held
+  console.log(e.shiftKey) // true if Shift was held
+  console.log(e.altKey) // true if Alt was held
+})
+```
+
+`target` vs `currentTarget`
+- `target` - O elemento de fato que disparou o evento (pode ser um child)
+- `currentTarget` - O elemento que o event listener está anexado
+
+
+# Event Delegation
+
+Event Delegation é um recurso do JavaScript que passa eventos de child elements para um parent element, nos permitindo lidar com eventos de maneira mais eficiente e trabalhar com elementos adicionados dinamicamente.
+
+
+## Understanding Event Flow
+
+Antes de irmos para event delegation, precisamos entender como os eventos fluem no DOM. Quando clicamos em um elemento, estamos na verdade clicando em vários elementos ao mesmo tempo!
+
+```html
+<html>
+  <body>
+    <div class="container">
+      <button>Click Me</button>
+    </div>
+  </body>
+</html>
+```
+
+Quando clicamos no botão, estamos também clicando em:
+
+- `div`
+- `body`
+- `html`
+- `document`
+
+
+### Event Flow Phases
+
+Os eventos fluem no DOM em três fases:
+
+- **Phase 1 - Captura:** O evento viaja do documento para o elemento target
+- **Phase 2 - Target:** O evento alcança o elemento target
+- **Phase 3 - Bubble:** O evento viaja de volta do target para o documento
+
+
+## Seeing Evento Bubbling in Action
+
+Por padrão os eventos disparam no bubble phase, o que significa que eles começam no elemento target e emergem para seus ancestrais.
+
+```html
+<div id="outer">
+  <div id="middle">
+    <button id="inner">Click Me</button>
+  </div>
+</div>
+```
+
+```javascript
+const outer = document.querySelector("#outer")
+const middle = document.querySelector("#middle")
+const inner = document.querySelector("#inner")
+
+outer.addEventListener("click", () => {
+  console.log("Outer div clicked")
+})
+
+middle.addEventListener("click", () => {
+  console.log("Middle div clicked")
+})
+
+inner.addEventListener("click", () => {
+  console.log("Button clicked")
+})
+
+// When you click the button, you'll see:
+// "Button clicked"
+// "Middle div clicked"
+// "Outer div clicked"
+```
+
+O evento começa no botão (target) e emerge pelos seus ancestrais.
+
+
+## Controlling Event Flow
+
+Pode ser que não queiramos esse comportamento de emergir padrão, então há algumas formas de controlá-lo:
+
+### Stopping Event Propagation - `stopPropagation`
+
+Podemos querer parar um evento de propagar para outros elementos chamando `stopPropagation()` no event object:
+
+```html
+<div id="outer">
+  <div id="middle">
+    <button id="inner">Click Me</button>
+  </div>
+</div>
+```
+
+```javascript
+inner.addEventListener("click", (e) => {
+  console.log("Button clicked")
+  e.stopPropagation() // Stop the event here!
+})
+
+middle.addEventListener("click", () => {
+  console.log("This won't run!")
+})
+
+outer.addEventListener("click", () => {
+  console.log("This won't run either!")
+})
+
+// When you click the button, you'll see:
+// "Button clicked"
+```
+
+
+### Capture Phase Event Listeners
+
+Por padrão, event listeners rodam durante a fase de emergir, mas podemos fazer eles rodando durante a fase de captura:
+
+```html
+<div id="outer">
+  <button id="inner">Click Me</button>
+</div>
+```
+
+```javascript
+// This runs during the CAPTURE phase (document → target)
+outer.addEventListener(
+  "click",
+  () => {
+    console.log("Outer div clicked (capture)")
+  },
+  { capture: true }
+)
+
+// This runs during the BUBBLE phase (target → document)
+inner.addEventListener("click", () => {
+  console.log("Button clicked (bubble)")
+})
+
+// When clicking the button, you'll see:
+// "Outer div clicked (capture)"
+// "Button clicked (bubble)"
+```
+
+### When To Use Each Phase
+
+Por padrão devemos usar a fase de emergir na maioria dos event listeners, mas a fase de captura pode ser útil se você quiser parar um evento antes que ele chegue no element target.
+
+```html
+<div id="outer">
+  <button id="inner">Click Me</button>
+</div>
+```
+
+```javascript
+outer.addEventListener(
+  "click",
+  (e) => {
+    e.stopPropagation() // Stop the event from reaching the target
+  },
+  { capture: true }
+)
+
+inner.addEventListener("click", () => {
+  console.log("This never runs!")
+})
+```
+
+### Not All Events Can Be Delegated
+
+Todos os eventos passam pelas fases bubble(emergir)/captura normais, mas alguns eventos não emergem. `focus` e `blur` são os mais comuns eventos que não emergem.

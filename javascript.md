@@ -1118,3 +1118,132 @@ const theme2 = user?.profile?.settings?.theme
 // Works with methods too
 user?.notify?.()
 ```
+
+# Array methods
+
+Array methods são funções que são construídas dentro dos arrays do JavaScript. Podemos chamá-los usando dot notation.
+
+## `forEach` Method
+
+`forEach` é provavelmente o mais comumente usado método de array. Ele faz loop por cada elemento no nosso array e roda uma função para cada um.
+
+```javascript
+const numbers = [1, 2, 3, 4, 5]
+
+numbers.forEach((number) => {
+  console.log(number)
+})
+```
+
+## `forEach` with Index
+
+`forEach` também pode nos dar o index de cada elemento:
+
+```javascript
+const names = ["Kyle", "Sarah", "John"]
+
+names.forEach((name, index) => {
+  console.log(`${name} ${index}`)
+})
+```
+
+## `map` Method
+
+`map` é similar ao `forEach`, mas com uma diferença: ele **retorna um novo array** baseado no que retornamos da nossa função.
+
+```javascript
+const numbers = [1, 2, 3, 4, 5]
+
+const doubled = numbers.map((number) => {
+  return number * 2
+})
+
+console.log(doubled) // [2, 4, 6,8, 10]
+console.log(numbers) // [1, 2, 3, 4, 5]
+```
+
+
+## `filter` Method
+
+`filter` cria um novo array contendo somente os elementos que passaram por um teste. Retorna `true` para manter um elemento, `false` para removê-lo.
+
+```javascript
+const members = [1, 2, 3, 4, 5]
+
+const smallNumbers = numbers.filter((number) => {
+  return number <= 2
+})
+
+console.log(smallNumbers) // [1, 2]
+```
+
+
+## `find` Method
+
+`find` é similar a `filter`, mas só retorna o primeiro elemento que satisfaz a condição.
+
+```javascript
+const numbers = [1, 2, 3, 4, 5]
+
+const firstBigNumber = numbers.find((number) => {
+  return number > 2
+})
+
+console.log(firstBigNumber) // 3 (not an array, just the number)
+```
+
+
+## `some` Method
+
+`some` verifica se **pelo menos um** elemento no array passa no teste. Retorna `true` ou `false`.
+
+```javascript
+const numbers = [1, 2, 3, 4, 5]
+
+const hasLargeNumber = numbers.some((number) => {
+  number > 2
+})
+
+console.log(hasLargeNumber) // true
+
+const hasNegativeNumber = numbers.some((number) => {
+  number < 0
+})
+
+console.log(hasNegativeNumber) // false
+```
+
+
+## `every` Method
+
+`every` é o oposto do `some`. Ele verifica se todos os elementos passam no teste.
+
+```javascript
+const numbers = [1, 2, 3, 4, 5]
+
+const allPositive = numbers.every((number) => {
+  return number > 0
+})
+console.log(allPositive) // true
+
+const allLarge = numbers.every((number) => {
+  return number > 3
+})
+console.log(allLarge) // false
+```
+
+## `reduce` Method
+
+`reduce` é o método de array mais poderoso. Ele "reduz" nosso array para um único valor rodando uma função que pega os resultados em um único valor.
+
+```javascript
+const numbers = [1, 2, 3, 4, 5]
+
+const sum = numbers.reduce((accumulator, number) => {
+  return accumulator + number
+}, 0) // 0 é o valor inicial
+
+console.log(sum) // 15 (0+1+2+3+4+5)
+```
+
+

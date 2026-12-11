@@ -464,3 +464,234 @@ inner.addEventListener("click", () => {
 ### Not All Events Can Be Delegated
 
 Todos os eventos passam pelas fases bubble(emergir)/captura normais, mas alguns eventos não emergem. `focus` e `blur` são os mais comuns eventos que não emergem.
+
+
+# DOM Traversal
+
+DOM traversal é o processo de navegar pela árvore do DOM para se mover de um elemento para elementos relacionados. Ao invés de selecionar elementos pelos seus IDs ou classes toda hora, podemos começar com um elemento e atravessar pelos seus ancestrais, filhos ou siblings.
+
+
+## Understanding the DOM Tree Structure
+
+O DOM é estruturado como uma árvore familiar. Todo elemento possui relacionamentos com outros elementos:
+
+```html
+<div id="grandparent">
+  <div id="parent-1">
+    <div id="child-1">Child 1</div>
+    <div id="child-2">Child 2</div>
+  </div>
+  <div id="parent-2">Parent 2</div>
+</div>
+```
+
+### Visual Representation
+
+```txt
+grandparent
+├── parent-1
+│   ├── child-1
+│   └── child-2
+└── parent-2
+```
+
+Nesta estrutura:
+
+- `grandparent` é o ancestral direto de `parent-1` e `parent-2`
+- `parent-1` e `parent-2` são **siblings**
+- `child-1` e `child-2` são **filhos** de `parent-1`
+- `child-1` e `child-2` são **siblings** entre si
+
+
+### Traversing to Child Elements
+
+A propriedade `children` retorna um **live HTMLCollection** de todos os filhos diretos:
+
+```html
+<div id="grandparent">
+  <div id="parent-1">Parent 1</div>
+  <div id="parent-2">Parent 2</div>
+</div>
+```
+
+```javascript
+const grandparent = document.querySelector("#grandparent")
+const children = grandparent.children
+
+console.log(children) // HTMLCollection with parent-1 and parent-2
+
+// Access individual children by index
+const firstChild = children[0]
+const secondChild = children[1]
+```
+
+#### Getting Specific Children
+
+Podemos usar `querySelector` e `querySelectorAll` em qualquer elemento, não só em `document`:
+
+```html
+<div id="container">
+  <div class="item">Item 1</div>
+  <div class="item">Item 2</div>
+  <span class="item">Item 3</span>
+</div>
+```
+
+```javascript
+const container = document.querySelector("#container")
+
+// Find all elements with class "item" inside the container
+const items = container.querySelectorAll(".item")
+console.log(items.length) // 3
+
+//Find the first div with class "item" inside the container
+const firstDiv = container.querySelector("div.item")
+console.log(firstDiv.textContent) // "Item 1"
+```
+
+#### Traversing to Sibling Elements
+
+`nextElementSibling` e `previousElementSibling` nos permitem mover entre elementos sibling no mesmo nível na árvore do DOM.
+
+```html
+<div id="one">1</div>
+<div id="two">2</div>
+<div id="three">3</div>
+```
+
+```javascript
+const two = document.querySelector("#two")
+const three = two.nextElementSibling
+const one = two.previousElementSibling
+```
+
+##### What About `nextSibling` and `previousSibling`?
+
+`nextSibling` e `previousSibling` podem parecer a mesma coisa, mas eles retornam qualquer nó, incluindo nós de texto (como espaço em branco):
+
+```html
+<div id="one">1</div>
+<div id="two">2</div>
+<div id="three">3</div>
+```
+
+```javascript
+const two = document.querySelector("#two")
+const three = two.nextSibling
+const one = two.previousSibling
+
+console.log(three) // Pega o texto entre divs (espaço em branco)
+console.log(one) // Pega o texto entre divs (espaço em branco)
+```
+
+
+#### Traversing to Parent Elements
+
+`parentElement` nos permite mover para cima na árvore do DOM para o ancestral direto de um elemento:
+
+```html
+<div id="grandparent">
+  <div id="parent-1">
+    <div id="child-1">Child 1</div>
+  </div>
+  <div id="parent-2">Parent 2</div>
+</div>
+```
+
+```javascript
+const child1 = document.querySelector("#child-1")
+const parent1 = child1.parentElement
+
+console.log(parent1.id) // "parent-1"
+
+// Chain to go up multiple levels
+const grandparent = child1.parentElement.parentElement
+
+console.log(grandparent.id) // "grandparent"
+```
+
+
+##### Don't Use `parentNode`
+
+Assim como `nextSibling`, `parentNode` pode retornar nós que não são elementos. Sempre prefira `parentElement` para atravessar para cima na árvore do DOM.
+
+##### Finding Acestors: `closest()`
+
+O método `closest()` é incrivelmente útil - ele busca na árvore do DOM pelo primeiro ancestral que bate com um CSS selector:
+
+```html
+<div class="container">
+  <div class="section">
+    <div class="card">
+      <button id="delete-btn">Delete</button>
+    </div>
+  </div>
+</div>
+```
+
+```javascript
+const deleteBtn = document.querySelector("#delete-btn")
+
+// Find the closest ancestor with class "card"
+const card = deleteBtn.closest(".card")
+
+// Find the closest ancestor with class "section"
+const section = deleteBtn.closest(".section")
+
+// Find the closest ancestor with class "container"
+const container = deleteBtn.closest(".container")
+
+// If no matching ancestor is found, returns null
+const nonExistent = deleteBtn.closest(".does-not-exist")
+console.log(nonExistent) // null
+
+```
+
+### Prefer `closest` and `querySelector` Over Other Methods
+
+Se usarmos `children`, `nextElementSibling`, `previousElementSibling` e `parentElement` demais, nosso código pode se tornar frágil e se quebrar se a estrutura HTML mudar.
+
+Ao invés disso, `closest` e `querySelector`/`querySelectorAll` para encontrar elementos baseados em seus relacionamentos e CSS selectors. Isso faz do seu código mais flexível e mais fácil de manter.
+
+```html
+<div class="post">
+  <h2 class="post-title">My First Post</h2>
+  <p class="post-content">This is the content of my first post.</p>
+  <button class="edit-btn">Edit</button>
+</div>
+```
+
+```javascript
+const editBtn = document.querySelector(".edit-btn")
+editBtn.addEventListener("click", () => {
+  // This works, but brittle if HTML structure changes
+  const post = editBtn.parentElement
+  const title = post.children[0]
+  console.log(title) // <h2 class="post-title">My First Post</h2>
+})
+```
+
+Agora, imagine se mudarmos a estrutura do HTML:
+
+```html
+<div class="post">
+  <h2 class="post-title">My First Post</h2>
+  <p class="post-content">This is the content of my first post.</p>
+  <div class="actions">
+    <button class="edit-btn">Edit</button>
+  </div>
+</div>
+```
+
+Nosso código original quebraria porque `editBtn.parentElement` não é mais o elemento `.post`.
+
+```javascript
+const editBtn = document.querySelector(".edit-btn")
+editBtn.addEventListener("click", () => {
+  const post = editBtn.closest(".post")
+  const title = post.querySelector(".post-title")
+  console.log(title)
+})
+```
+
+Usando `closest` e `querySelector`, nosso código pode se adaptar a mudanças na estrutura do HTML sem quebrar.

@@ -1,8 +1,13 @@
 # Information Gathering
 
-## WHOIS
+**WHOIS**
 
 `whois inlanefreight.com`
+
+
+**Extrair info do certificado**
+
+`echo | openssl s_client -connect 10.10.16.199:443 -servername support.example.com 2>/dev/null | openssl x509 -noout -ext subjectAltName`
 
 
 **DNS**
@@ -64,6 +69,8 @@ canberra-office.zonetransfer.me. 7200 IN A  202.14.81.230
 `gobuster vhost -u http://IP -w wordlist.txt --append-domain`
 
 `gobuster vhost -u http://inlanefreight.htb:81 -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt --append-domain`
+
+`ffuf -u "$URL" -H "Host: FUZZ.$DOM" -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt -fs 0 -mc all -of md -o "$OUT/vhosts.md"`
 
 
 **Certificate Transparency Logs**
@@ -213,6 +220,9 @@ Realizando recon de um site:
 `./finalrecon.py --headers --whois --url http://inlanefreight.com`
 
 
+**Fingerprint de Tecnologias**
+
+`whatweb -a 3 "$URL" | tee "$OUT/whatweb.txt" httpx -u "$URL" -title -sc -server -tech-detect -ip -cdn -probe -follow-redirects | tee "$OUT/httpx.txt"`
 
 
 # Web Fuzzing
@@ -249,6 +259,15 @@ Instalação
 `ffuf -w /usr/share/seclists/Discovery/Web-Content/common.txt -u http://IP:POST/w2ksvrus/FUZZ -e .php,.html,.txt,.bak,.js -v`
 
 
+Enumeração de diretórios com uma leve recursão (casos gerais)
+
+`ffuf -w /usr/share/wordlists/dirb/common.txt -u http://support.example.com/FUZZ -recursion -recursion-depth 1`
+
+Descoberta de conteúdo (dirs/arquivos)
+
+`feroxbuster -u "$URL" -x php,txt,conf,log,bak,old,zip,tar,gz,sql,env,php~ -w /usr/share/seclists/Discovery/Web-Content/raft-medium-words.txt -t 60 -k -o "$OUT/ferox.txt"`
+
+
 **Recursive Fuzzing**
 
 `ffuf -w /usr/share/seclists/Discovery/Web-Content/DirBuster-2007_directory-list-2.3-medium.txt -ic -v -u http://IP:PORT/FUZZ -e .html -recursion`
@@ -274,6 +293,9 @@ Instalação
 Vhost fuzzing:
 
 `gobuster vhost -u http://inlanefreight.htb:81 -w /usr/share/seclists/Discovery/Web-Content/common.txt --append-domain`
+
+`ffuf -u "$URL" -H "Host: FUZZ.$DOM" -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt -fs 0 -mc all -of md -o "$OUT/vhosts.md"`
+
 
 Subdomain fuzzing:
 
@@ -375,3 +397,8 @@ Rodando o fuzzer:
 Baseado na saída do comando acima, podemos explorar os endpoints válidos:
 
 `curl http://localhost:8000/cz...`
+
+
+**URLs escondidas**
+
+`katana -u "$URL" -jc -ps -silent | tee "$OUT/urls.txt" gau -subs "$DOM" | anew "$OUT/urls.txt" >/dev/null`

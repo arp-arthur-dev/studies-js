@@ -7,13 +7,9 @@ Injection ocorre quando input do usuário é interpretado como parte da sintaxe 
 | Tipo | Quando ocorre | Exemplo de função/vetor |
 |---|---|---|
 | OS Command Injection | Input usado em comando de SO | PHP: `exec`, `system`, `shell_exec`, `passthru`, `popen`, `proc_open`, backticks. None: `child_process.exec`, `execSync`, `execFile`, `spawn`, `fork` |
-|---|---|---|
 | Code Injection | Input dentro de função que avalia código | `eval`, `include` dinâmico |
-|---|---|---|
 | SQL Injection | Input em query SQL | -- |
-|---|---|---|
 | XSS/HTML Injection | Input exibido no front | -- |
-|---|---|---|
 | Outros | LDAP, NoSQL, HTTP Header, XPath, IMAP, ORM | -- |
 
 
@@ -32,19 +28,12 @@ Injection ocorre quando input do usuário é interpretado como parte da sintaxe 
 | Operador | Comportamento |
 |---|---|
 | `;` | Executa sempre (sequencial) |
-|---|---|
 | `\n` | Nova linha - executa sequencial |
-|---|---|
 | `&` | Background |
-|---|---|
 | `|` | Pipe - output do primeiro vira input do segundo |
-|---|---|
 | `&&` | Executa o segundo **somente se** o primeiro suceder |
-|---|---|
 | `||` | Executa o segundo **somente se** o primeiro falhar |
-|---|---|
 | `` | Sub-shell (backticks)
-|---|---|
 | `$()` | Sub-shell |
 
 
@@ -140,11 +129,8 @@ Aqui está o ponto central: em vez de usar `/`, `|`, espaço e `-` diretamente (
 | Caractere | Substituição | O que produz |
 |---|---|---|
 | `/` | `${PATH:0:1}` | Primeiro caractere de `PATH` = `/` |
-|---|---|---|
 | `|` | `${PATH:0:1}` não serve; usa-se `%0a` (newline) ou `$IFS` | Newline separa comandos como `;`
-|---|---|---|
 | espaço | `${IFS}` ou `${IFS$9}` | Espaço/tab |
-|---|---|---|
 | `-` | `${PATH:0:1}` não serve; usa-se `%0a` ou literal | -- |
 
 Mas vamos usar uma abordagem diferente: vamos **codificar os separadores como `%0a` (newline URL-encoded) e usar `rev` para inverter a string inteira**, e depois executar com `$(...)`
@@ -201,17 +187,11 @@ d. O shell executa esse comando
 | Peça | Função |
 |---|---|
 | `127.0.0.1` | Input legítimo para o `ping` |
-|---|---|
 | `%0a` | Newline URL-encoded - separa `ping` do próximo comando |
-|---|---|
 | `$(...)` | Sub-shell - executa o que está dentro e substitui pelo output |
-|---|---|
 | `rev<<<'...'` | `rev` inverte a string do here-string |
-|---|---|
 | `' -n liat | lqsym perg | ...'` | String invertida do comando original |
-|---|---|
 | `${IFS}` | Expande para espaço/tab - evita espaço literal |
-|---|---|
 | `${PATH:0:1}` | Expande para `/` - evita barra lateral |
 
 
